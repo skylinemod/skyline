@@ -10,3 +10,6 @@ run/
 *.log
 .DS_Store
 Thumbs.db
+memory/wiki/
+*.db
+*.sqlite
