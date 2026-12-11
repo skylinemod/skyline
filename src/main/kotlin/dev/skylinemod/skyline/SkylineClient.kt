@@ -3,9 +3,11 @@ package dev.skylinemod.skyline
 import com.mojang.blaze3d.platform.InputConstants
 import com.mojang.brigadier.arguments.StringArgumentType
 import dev.skylinemod.skyline.config.SkylineConfig
+import dev.skylinemod.skyline.economy.MarketPoller
 import dev.skylinemod.skyline.economy.scam.ScammerRegistry
 import dev.skylinemod.skyline.net.NetworkGate
 import dev.skylinemod.skyline.ui.HudEditScreen
+import dev.skylinemod.skyline.ui.SkylineHudRenderer
 import dev.skylinemod.skyline.ui.UnifiedSettingsScreen
 import net.fabricmc.api.ClientModInitializer
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback
@@ -13,8 +15,10 @@ import net.fabricmc.fabric.api.client.command.v2.ClientCommands
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents
+import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry
 import net.minecraft.client.KeyMapping
 import net.minecraft.network.chat.Component
+import net.minecraft.resources.Identifier
 import org.lwjgl.glfw.GLFW
 import org.slf4j.LoggerFactory
 
@@ -25,6 +29,9 @@ object SkylineClient : ClientModInitializer {
     override fun onInitializeClient() {
         SkylineRegistry.initialize()
         SkylineConfig.load()
+        MarketPoller.start()
+
+        HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("skyline", "hud"), SkylineHudRenderer::render)
 
         openGuiKey = KeyMappingHelper.registerKeyMapping(
             KeyMapping("key.skyline.open_gui", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_SHIFT, KeyMapping.Category.MISC)
