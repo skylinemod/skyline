@@ -15,4 +15,4 @@
 - [`decisions.md`](decisions.md) — Architectural decision log (`DEC-XXXX`)
 - [`tasks.md`](tasks.md) — Phased roadmap & active feature checklist
 - [`sessions/`](sessions/) — Chronological session logs (`YYYY-MM-DD.md`)
-- [`knowledge/`](knowledge/) — Verified Hypixel SkyBlock reference docs (`skyblock-apis.md`, `economy-and-scams.md`, `dungeons-and-islands.md`, `flip-and-market-apis.md`)
+- [`knowledge/`](knowledge/) — Verified Hypixel SkyBlock reference docs (`skyblock-apis.md`, `economy-and-scams.md`, `dungeons-and-islands.md`, `flip-and-market-apis.md`, `scammer-db-and-schemas.md`, `f7-solvers-and-mc26-hooks.md`)
