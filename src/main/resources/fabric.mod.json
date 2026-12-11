@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "id": "skyline",
+  "version": "${version}",
+  "name": "Skyline",
+  "description": "Open-source, Modrinth-ready Hypixel SkyBlock QOL & Economy suite with a unified searchable Settings UI, multi-theme engine, Bazaar manipulation detector, AH sniper alerts, and scammer protection.",
+  "authors": [
+    "SkylineMod"
+  ],
+  "contact": {
+    "sources": "https://github.com/skylinemod/skyline"
+  },
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      {
+        "adapter": "kotlin",
+        "value": "dev.skylinemod.skyline.SkylineClient"
+      }
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.19.3",
+    "minecraft": "~26.2",
+    "java": ">=25",
+    "fabric-api": "*",
+    "fabric-language-kotlin": ">=1.14.2+kotlin.2.4.21"
+  }
+}
