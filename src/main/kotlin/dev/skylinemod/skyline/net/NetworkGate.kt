@@ -67,4 +67,25 @@ object SkylineHttpClient {
             response.body()
         }
     }
+
+    fun postJson(url: String, jsonBody: String, category: EndpointCategory): Result<String> {
+        val currentMode = NetworkGate.mode
+        if (!NetworkGate.isAllowed(category)) {
+            return Result.failure(OfflineModeException(category, currentMode))
+        }
+        return runCatching {
+            val req = HttpRequest.newBuilder()
+                .uri(URI.create(url))
+                .timeout(Duration.ofSeconds(10))
+                .header("User-Agent", "Skyline-MC26.2/0.1.0")
+                .header("Content-Type", "application/json")
+                .POST(HttpRequest.BodyPublishers.ofString(jsonBody))
+                .build()
+            val response = client.send(req, HttpResponse.BodyHandlers.ofString())
+            if (response.statusCode() !in 200..299) {
+                error("HTTP ${response.statusCode()} from $url")
+            }
+            response.body()
+        }
+    }
 }

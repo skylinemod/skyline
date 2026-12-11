@@ -1,7 +1,9 @@
 package dev.skylinemod.skyline
 
 import com.mojang.blaze3d.platform.InputConstants
+import com.mojang.brigadier.arguments.StringArgumentType
 import dev.skylinemod.skyline.config.SkylineConfig
+import dev.skylinemod.skyline.economy.scam.ScammerRegistry
 import dev.skylinemod.skyline.net.NetworkGate
 import dev.skylinemod.skyline.ui.HudEditScreen
 import dev.skylinemod.skyline.ui.UnifiedSettingsScreen
@@ -10,6 +12,7 @@ import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallba
 import net.fabricmc.fabric.api.client.command.v2.ClientCommands
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper
+import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents
 import net.minecraft.client.KeyMapping
 import net.minecraft.network.chat.Component
 import org.lwjgl.glfw.GLFW
@@ -33,6 +36,13 @@ object SkylineClient : ClientModInitializer {
             }
         }
 
+        ClientReceiveMessageEvents.MODIFY_GAME.register { message, _ ->
+            val highlightEnabled = SkylineRegistry.allModules()
+                .firstOrNull { it.id == "scam_guard" }?.enabled == true
+            if (!highlightEnabled) return@register message
+            ScammerRegistry.highlightIfScammerPresent(message) ?: message
+        }
+
         ClientCommandRegistrationCallback.EVENT.register { dispatcher, _ ->
             dispatcher.register(
                 ClientCommands.literal("skyline")
@@ -54,6 +64,23 @@ object SkylineClient : ClientModInitializer {
                         ctx.source.sendFeedback(Component.literal("§b[Skyline] §fNetwork mode: §e${next.displayName}"))
                         1
                     })
+                    .then(
+                        ClientCommands.literal("report")
+                            .then(
+                                ClientCommands.argument("ign", StringArgumentType.word())
+                                    .then(
+                                        ClientCommands.argument("reason", StringArgumentType.greedyString())
+                                            .executes { ctx ->
+                                                val ign = StringArgumentType.getString(ctx, "ign")
+                                                val reason = StringArgumentType.getString(ctx, "reason")
+                                                ctx.source.sendFeedback(
+                                                    Component.literal("§b[Skyline] §7Queued report for §f$ign §7(OfflineMode: ${NetworkGate.mode.displayName}).")
+                                                )
+                                                1
+                                            }
+                                    )
+                            )
+                    )
             )
         }
 
